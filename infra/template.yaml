@@ -1,0 +1,213 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Clausewise - FAR assistant (grounded Q&A + clause-date checker) on API Gateway HTTP API,
+  AWS Lambda (python3.13, arm64), S3 (index bundle) and Claude in Amazon Bedrock.
+  Code-complete but not deployed from this repository.
+
+Parameters:
+  GenerationModelId:
+    Type: String
+    Default: anthropic.claude-opus-5-5
+    Description: Claude model id on Claude in Amazon Bedrock (bedrock-mantle endpoint)
+  FallbackModelId:
+    Type: String
+    Default: anthropic.claude-opus-5
+    Description: Model the client-side refusal-fallback middleware retries on
+  EnableJudge:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "false"
+    Description: Run the optional second-pass LLM faithfulness judge
+  JudgeModelId:
+    Type: String
+    Default: anthropic.claude-sonnet-5-5
+  Effort:
+    Type: String
+    AllowedValues: [low, medium, high, xhigh, max]
+    Default: medium
+    Description: output_config.effort for generation (HTTP API integrations time out at 30 s)
+  EnableTitan:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "false"
+    Description: Hybrid retrieval with Titan Text Embeddings V2 (requires an index built with --embedder titan)
+  EmbeddingModelId:
+    Type: String
+    Default: amazon.titan-embed-text-v2:0
+  IndexPrefix:
+    Type: String
+    Default: index/structural
+    Description: S3 key prefix of the index bundle uploaded by scripts/upload_index.py
+  JwtIssuer:
+    Type: String
+    Description: OIDC issuer for the JWT authorizer, e.g. https://login.microsoftonline.us/<tenant-id>/v2.0 (Entra ID Government)
+  JwtAudience:
+    Type: String
+    Description: Expected audience (the Entra ID app registration's Application ID URI or client id)
+  LogRetentionDays:
+    Type: Number
+    Default: 30
+    AllowedValues: [30, 60, 90, 180, 365]
+  ReservedConcurrency:
+    Type: Number
+    Default: 10
+    Description: Hard cap on concurrent executions (bounds Bedrock spend)
+
+Conditions:
+  TitanEnabled: !Equals [!Ref EnableTitan, "true"]
+  JudgeEnabled: !Equals [!Ref EnableJudge, "true"]
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [arm64]
+
+Resources:
+  IndexBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration:
+        Status: Enabled
+
+  IndexBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref IndexBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt IndexBucket.Arn
+              - !Sub "${IndexBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  FunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: !Ref LogRetentionDays
+
+  ApiAccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: !Ref LogRetentionDays
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Auth:
+        DefaultAuthorizer: EntraJwt
+        Authorizers:
+          EntraJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Ref JwtIssuer
+              audience:
+                - !Ref JwtAudience
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiAccessLogGroup.Arn
+        # Request metadata only: API Gateway access logs never include request bodies.
+        Format: '{"requestId":"$context.requestId","routeKey":"$context.routeKey","status":"$context.status","latencyMs":"$context.integrationLatency","sub":"$context.authorizer.claims.sub"}'
+
+  ClausewiseFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Clausewise /ask and /check-clauses
+      CodeUri: ../build/lambda
+      Handler: handler.lambda_handler
+      MemorySize: 1024
+      Timeout: 30
+      ReservedConcurrentExecutions: !Ref ReservedConcurrency
+      LoggingConfig:
+        LogGroup: !Ref FunctionLogGroup
+      Environment:
+        Variables:
+          CLAUSEWISE_LLM_PROVIDER: bedrock
+          CLAUSEWISE_MODEL_ID: !Ref GenerationModelId
+          CLAUSEWISE_FALLBACK_MODEL_ID: !Ref FallbackModelId
+          CLAUSEWISE_EFFORT: !Ref Effort
+          CLAUSEWISE_MAX_TOKENS: "8000"
+          CLAUSEWISE_LLM_TIMEOUT_S: "22"
+          CLAUSEWISE_JUDGE: !Ref EnableJudge
+          CLAUSEWISE_JUDGE_MODEL_ID: !Ref JudgeModelId
+          CLAUSEWISE_ENABLE_TITAN: !Ref EnableTitan
+          CLAUSEWISE_TITAN_MODEL_ID: !Ref EmbeddingModelId
+          INDEX_BUCKET: !Ref IndexBucket
+          INDEX_PREFIX: !Ref IndexPrefix
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Sid: ReadIndexBundle
+              Effect: Allow
+              Action: s3:GetObject
+              Resource: !Sub "${IndexBucket.Arn}/${IndexPrefix}/*"
+            # Claude in Amazon Bedrock (bedrock-mantle Messages API) authorizes
+            # bedrock-mantle:CreateInference on a project resource; the
+            # bedrock-mantle:Model condition key limits it to the named models.
+            - Sid: InvokeClaudeModels
+              Effect: Allow
+              Action: bedrock-mantle:CreateInference
+              Resource: !Sub "arn:${AWS::Partition}:bedrock-mantle:${AWS::Region}:${AWS::AccountId}:project/*"
+              Condition:
+                StringEquals:
+                  bedrock-mantle:Model: !If
+                    - JudgeEnabled
+                    - [!Ref GenerationModelId, !Ref FallbackModelId, !Ref JudgeModelId]
+                    - [!Ref GenerationModelId, !Ref FallbackModelId]
+            - !If
+              - TitanEnabled
+              - Sid: InvokeTitanEmbeddings
+                Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${EmbeddingModelId}"
+              - !Ref AWS::NoValue
+      Events:
+        Ask:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: POST
+            Path: /ask
+        CheckClauses:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: POST
+            Path: /check-clauses
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: GET
+            Path: /health
+
+Outputs:
+  ApiUrl:
+    Description: Base URL of the HTTP API (use as the custom connector host)
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"
+  IndexBucketName:
+    Description: Upload the index bundle here with scripts/upload_index.py
+    Value: !Ref IndexBucket
+  FunctionName:
+    Value: !Ref ClausewiseFunction

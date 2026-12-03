@@ -1,0 +1,6 @@
+# Runtime (offline path needs only numpy)
+numpy>=2.0
+defusedxml>=0.7
+# AWS paths (Claude in Amazon Bedrock, Titan embeddings, S3 index)
+anthropic[bedrock]>=2.16
+boto3>=1.40

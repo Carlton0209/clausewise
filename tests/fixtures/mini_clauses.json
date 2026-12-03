@@ -1,0 +1,176 @@
+{
+ "source": "eCFR versioner API, 48 CFR Chapter 1 Part 52 (subpart 52.2)",
+ "issue_date": "2026-11-19",
+ "count": 11,
+ "clauses": [
+  {
+   "number": "52.203-1",
+   "title": "[Reserved]",
+   "dated_title": null,
+   "date": null,
+   "kind": null,
+   "prescribed_in": null,
+   "prescription": "",
+   "alternates": [],
+   "reserved": true,
+   "url": "https://www.ecfr.gov/on/2026-11-19/title-48/section-52.203-1"
+  },
+  {
+   "number": "52.204-7",
+   "title": "System for Award Management",
+   "dated_title": "System for Award Management",
+   "date": "NOV 2024",
+   "kind": "provision",
+   "prescribed_in": "4.1105(a)(1)",
+   "prescription": "As prescribed in 4.1105(a)(1), use the following provision.",
+   "alternates": [
+    {
+     "name": "Alternate I",
+     "date": "OCT 2018"
+    }
+   ],
+   "reserved": false,
+   "url": "https://www.ecfr.gov/on/2026-11-19/title-48/section-52.204-7"
+  },
+  {
+   "number": "52.204-21",
+   "title": "Basic Safeguarding of Covered Contractor Information Systems",
+   "dated_title": "Basic Safeguarding of Covered Contractor Information Systems",
+   "date": "NOV 2021",
+   "kind": "clause",
+   "prescribed_in": "4.1903",
+   "prescription": "As prescribed in 4.1903, insert the following clause:",
+   "alternates": [],
+   "reserved": false,
+   "url": "https://www.ecfr.gov/on/2026-11-19/title-48/section-52.204-21"
+  },
+  {
+   "number": "52.212-1",
+   "title": "Instructions to Offerors—Commercial Products and Commercial Services",
+   "dated_title": "Instructions to Offerors—Commercial Products and Commercial Services",
+   "date": "SEP 2023",
+   "kind": "provision",
+   "prescribed_in": "12.301(b)(1)",
+   "prescription": "As prescribed in 12.301(b)(1), insert the following provision:",
+   "alternates": [],
+   "reserved": false,
+   "url": "https://www.ecfr.gov/on/2026-11-19/title-48/section-52.212-1"
+  },
+  {
+   "number": "52.212-4",
+   "title": "Contract Terms and Conditions—Commercial Products and Commercial Services",
+   "dated_title": "Contract Terms and Conditions—Commercial Products and Commercial Services",
+   "date": "NOV 2023",
+   "kind": "clause",
+   "prescribed_in": "12.301(b)(3)",
+   "prescription": "As prescribed in 12.301(b)(3), insert the following clause:",
+   "alternates": [
+    {
+     "name": "Alternate I",
+     "date": "NOV 2021"
+    }
+   ],
+   "reserved": false,
+   "url": "https://www.ecfr.gov/on/2026-11-19/title-48/section-52.212-4"
+  },
+  {
+   "number": "52.219-9",
+   "title": "Small Business Subcontracting Plan",
+   "dated_title": "Small Business Subcontracting Plan",
+   "date": "JAN 2025",
+   "kind": "clause",
+   "prescribed_in": "19.708(b)",
+   "prescription": "As prescribed in 19.708(b), insert the following clause:",
+   "alternates": [
+    {
+     "name": "Alternate I",
+     "date": "NOV 2016"
+    },
+    {
+     "name": "Alternate II",
+     "date": "NOV 2016"
+    },
+    {
+     "name": "Alternate III",
+     "date": "JAN 2025"
+    },
+    {
+     "name": "Alternate IV",
+     "date": "JAN 2025"
+    }
+   ],
+   "reserved": false,
+   "url": "https://www.ecfr.gov/on/2026-11-19/title-48/section-52.219-9"
+  },
+  {
+   "number": "52.219-14",
+   "title": "Limitations on Subcontracting",
+   "dated_title": "Limitations on Subcontracting",
+   "date": "OCT 2022",
+   "kind": "clause",
+   "prescribed_in": "19.507(e)",
+   "prescription": "As prescribed in 19.507(e), insert the following clause:",
+   "alternates": [],
+   "reserved": false,
+   "url": "https://www.ecfr.gov/on/2026-11-19/title-48/section-52.219-14"
+  },
+  {
+   "number": "52.222-50",
+   "title": "Combating Trafficking in Persons",
+   "dated_title": "Combating Trafficking in Persons",
+   "date": "OCT 2025",
+   "kind": "clause",
+   "prescribed_in": "22.1705(a)(1)",
+   "prescription": "As prescribed in 22.1705(a)(1), insert the following clause:",
+   "alternates": [
+    {
+     "name": "Alternate I",
+     "date": "MAR 2015"
+    }
+   ],
+   "reserved": false,
+   "url": "https://www.ecfr.gov/on/2026-11-19/title-48/section-52.222-50"
+  },
+  {
+   "number": "52.232-33",
+   "title": "Payment by Electronic Funds Transfer—System for Award Management",
+   "dated_title": "Payment by Electronic Funds Transfer—System for Award Management",
+   "date": "OCT 2018",
+   "kind": "clause",
+   "prescribed_in": "32.1110(a)(1)",
+   "prescription": "As prescribed in 32.1110(a)(1), insert the following clause:",
+   "alternates": [],
+   "reserved": false,
+   "url": "https://www.ecfr.gov/on/2026-11-19/title-48/section-52.232-33"
+  },
+  {
+   "number": "52.233-1",
+   "title": "Disputes",
+   "dated_title": "Disputes",
+   "date": "MAY 2014",
+   "kind": "clause",
+   "prescribed_in": "33.215",
+   "prescription": "As prescribed in 33.215, insert the following clause:",
+   "alternates": [
+    {
+     "name": "Alternate I",
+     "date": "DEC 1991"
+    }
+   ],
+   "reserved": false,
+   "url": "https://www.ecfr.gov/on/2026-11-19/title-48/section-52.233-1"
+  },
+  {
+   "number": "52.252-2",
+   "title": "Clauses Incorporated by Reference",
+   "dated_title": "Clauses Incorporated by Reference",
+   "date": "FEB 1998",
+   "kind": "clause",
+   "prescribed_in": "52.107(b)",
+   "prescription": "As prescribed in 52.107(b), insert the following clause:",
+   "alternates": [],
+   "reserved": false,
+   "url": "https://www.ecfr.gov/on/2026-11-19/title-48/section-52.252-2"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+Edge cases used to check that the Python and C# clause checkers agree.
+52.204-21 Basic Safeguarding of Covered Contractor Information Systems (Nov 2021)
+52.204-21, Basic Safeguarding of Covered Contractor Information Systems (Sept. 2016)
+52.212-4 (NOV 2023); 52.212-5 Contract Terms and Conditions Required To Implement Statutes (JAN 2025)
+52.219-9 Small Business Subcontracting Plan Alternate II (NOV 2016)
+52.219-9 Small Business Subcontracting Plan (JAN 2025) Alternate II (NOV 2016)
+FAR 52.232-25 — Prompt Payment (JAN 2017)
+Prose mention: the contractor shall comply with 52.222-50 and FAR 22.1703.
+Not clauses: 15.404-1, 4.1903, 152.204-21, 52.204-2101, 52.1-1
+52.204-1 Approval of Contract (DEC 1989)
+52.204-21 Basic Safeguarding (DEC 2099)
+52.209-6 Protecting the Government's Interest When Subcontracting (JAN 2025)  52.209-10 Prohibition on Contracting With Inverted Domestic Corporations
+	52.233-1	Disputes	(MAY 2014)
+52.203-1 Reserved number cited anyway (JAN 2020)

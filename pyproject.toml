@@ -1,0 +1,20 @@
+[project]
+name = "clausewise"
+version = "0.1.0"
+description = "FAR assistant for contracting staff: grounded Q&A, clause-date checking, chunking evaluation"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.0"]
+
+[project.optional-dependencies]
+# Generation on Claude in Amazon Bedrock (bedrock-mantle) and Titan embeddings / S3.
+aws = ["anthropic[bedrock]>=2.16", "boto3>=1.40"]
+# Safer XML parsing for the eCFR ingester (data is treated as untrusted).
+ingest = ["defusedxml>=0.7"]
+dev = ["pytest>=8", "cfn-lint>=1.0", "openapi-spec-validator>=0.7"]
+
+[tool.setuptools]
+packages = ["clausewise", "clausewise.ingest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

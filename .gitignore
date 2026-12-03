@@ -1,0 +1,32 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# .NET
+csharp/**/bin/
+csharp/**/obj/
+*.user
+TestResults/
+
+# Data: raw eCFR XML is re-downloadable (python -m clausewise ingest)
+data/raw/
+# Parsed sections are ~15.8 MB; regenerate with: python -m clausewise ingest
+# (clauses.json and manifest.json are small and kept; the C# checker reads clauses.json)
+data/processed/sections.jsonl
+
+# Built indexes are regenerated with: python -m clausewise build-index
+index/
+
+# Lambda staging + SAM output
+build/
+.aws-sam/
+samconfig.toml
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

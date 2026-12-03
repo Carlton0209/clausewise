@@ -1,0 +1,171 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Clausewise",
+    "description": "FAR (48 CFR Chapter 1) assistant: grounded answers with citations, and clause-date checking of solicitation or contract text against the eCFR. Decision support only; answers flagged needs_human_review require contracting officer review.",
+    "version": "0.1.0"
+  },
+  "host": "your-api-id.execute-api.us-east-1.amazonaws.com",
+  "basePath": "/",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "securityDefinitions": {
+    "oauth2_auth": {
+      "type": "oauth2",
+      "flow": "accessCode",
+      "authorizationUrl": "https://login.microsoftonline.com/common/oauth2/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/common/oauth2/token",
+      "scopes": {}
+    }
+  },
+  "security": [{"oauth2_auth": []}],
+  "paths": {
+    "/ask": {
+      "post": {
+        "operationId": "AskFar",
+        "summary": "Ask a FAR question",
+        "description": "Retrieves FAR passages, generates a cited answer, and runs deterministic checks that can downgrade confidence and flag the answer for human review.",
+        "x-ms-visibility": "important",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {"$ref": "#/definitions/AskRequest"}
+          }
+        ],
+        "responses": {
+          "200": {"description": "Grounded answer", "schema": {"$ref": "#/definitions/AskResponse"}},
+          "400": {"description": "Invalid request", "schema": {"$ref": "#/definitions/Error"}},
+          "401": {"description": "Missing or invalid token"},
+          "500": {"description": "Internal error", "schema": {"$ref": "#/definitions/Error"}}
+        }
+      }
+    },
+    "/check-clauses": {
+      "post": {
+        "operationId": "CheckClauseDates",
+        "summary": "Check FAR clause dates in a document",
+        "description": "Finds every FAR Part 52 clause or provision reference in the text and compares the cited date with the current eCFR date (OUTDATED, CURRENT, UNKNOWN, NO_DATE).",
+        "x-ms-visibility": "important",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {"$ref": "#/definitions/CheckRequest"}
+          }
+        ],
+        "responses": {
+          "200": {"description": "Findings", "schema": {"$ref": "#/definitions/CheckResponse"}},
+          "400": {"description": "Invalid request", "schema": {"$ref": "#/definitions/Error"}},
+          "401": {"description": "Missing or invalid token"},
+          "500": {"description": "Internal error", "schema": {"$ref": "#/definitions/Error"}}
+        }
+      }
+    }
+  },
+  "definitions": {
+    "AskRequest": {
+      "type": "object",
+      "required": ["question"],
+      "properties": {
+        "question": {"type": "string", "x-ms-summary": "Question", "description": "Contracting question (max 2000 characters)"},
+        "k": {"type": "integer", "format": "int32", "minimum": 1, "maximum": 20, "x-ms-summary": "Passages", "description": "Number of passages to retrieve (default 8)", "x-ms-visibility": "advanced"}
+      }
+    },
+    "Source": {
+      "type": "object",
+      "properties": {
+        "section_id": {"type": "string", "x-ms-summary": "FAR section"},
+        "heading": {"type": "string", "x-ms-summary": "Heading"},
+        "url": {"type": "string", "x-ms-summary": "eCFR link"},
+        "breadcrumb": {"type": "string", "x-ms-summary": "Location"}
+      }
+    },
+    "Check": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string", "x-ms-summary": "Check"},
+        "passed": {"type": "boolean", "x-ms-summary": "Passed"},
+        "detail": {"type": "string", "x-ms-summary": "Detail"}
+      }
+    },
+    "AskResponse": {
+      "type": "object",
+      "properties": {
+        "question": {"type": "string", "x-ms-summary": "Question"},
+        "answer": {"type": "string", "x-ms-summary": "Answer"},
+        "citations": {"type": "array", "items": {"type": "string"}, "x-ms-summary": "Cited sections"},
+        "confidence": {"type": "string", "enum": ["high", "medium", "low"], "x-ms-summary": "Confidence"},
+        "needs_human_review": {"type": "boolean", "x-ms-summary": "Needs human review"},
+        "review_reason": {"type": "string", "x-ms-summary": "Review reason"},
+        "mode": {"type": "string", "enum": ["llm", "extractive"], "x-ms-summary": "Mode"},
+        "model": {"type": "string", "x-nullable": true, "x-ms-summary": "Model"},
+        "fallback_model_used": {"type": "boolean", "x-ms-summary": "Fallback model used"},
+        "sources": {"type": "array", "items": {"$ref": "#/definitions/Source"}, "x-ms-summary": "Sources"},
+        "checks": {"type": "array", "items": {"$ref": "#/definitions/Check"}, "x-ms-summary": "Checks"},
+        "retrieval": {
+          "type": "object",
+          "x-ms-summary": "Retrieval details",
+          "x-ms-visibility": "advanced",
+          "properties": {
+            "strategy": {"type": "string", "x-ms-summary": "Chunking strategy"},
+            "mode": {"type": "string", "x-ms-summary": "Retrieval mode"},
+            "top_sections": {"type": "array", "items": {"type": "string"}, "x-ms-summary": "Top sections"}
+          }
+        },
+        "ecfr_issue_date": {"type": "string", "x-ms-summary": "eCFR issue date"},
+        "latency_ms": {"type": "number", "x-ms-summary": "Latency (ms)"}
+      }
+    },
+    "CheckRequest": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text": {"type": "string", "x-ms-summary": "Document text", "description": "Plain text of the solicitation or contract (max 256 KiB)"},
+        "source": {"type": "string", "x-ms-summary": "Document name", "description": "Label echoed back in the report", "x-ms-visibility": "advanced"}
+      }
+    },
+    "Finding": {
+      "type": "object",
+      "properties": {
+        "line": {"type": "integer", "format": "int32", "x-ms-summary": "Line"},
+        "clause": {"type": "string", "x-ms-summary": "Clause"},
+        "cited_title": {"type": "string", "x-ms-summary": "Cited title"},
+        "cited_date": {"type": "string", "x-nullable": true, "x-ms-summary": "Cited date"},
+        "current_date": {"type": "string", "x-nullable": true, "x-ms-summary": "Current date"},
+        "current_title": {"type": "string", "x-nullable": true, "x-ms-summary": "Current title"},
+        "status": {"type": "string", "enum": ["OUTDATED", "CURRENT", "UNKNOWN", "NO_DATE"], "x-ms-summary": "Status"},
+        "reason": {"type": "string", "x-ms-summary": "Reason"}
+      }
+    },
+    "Summary": {
+      "type": "object",
+      "properties": {
+        "OUTDATED": {"type": "integer", "format": "int32", "x-ms-summary": "Outdated"},
+        "CURRENT": {"type": "integer", "format": "int32", "x-ms-summary": "Current"},
+        "UNKNOWN": {"type": "integer", "format": "int32", "x-ms-summary": "Unknown"},
+        "NO_DATE": {"type": "integer", "format": "int32", "x-ms-summary": "No date"},
+        "total": {"type": "integer", "format": "int32", "x-ms-summary": "Total references"}
+      }
+    },
+    "CheckResponse": {
+      "type": "object",
+      "properties": {
+        "source": {"type": "string", "x-ms-summary": "Document name"},
+        "clause_index_issue_date": {"type": "string", "x-ms-summary": "eCFR issue date"},
+        "findings": {"type": "array", "items": {"$ref": "#/definitions/Finding"}, "x-ms-summary": "Findings"},
+        "summary": {"$ref": "#/definitions/Summary"}
+      }
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "error": {"type": "string", "x-ms-summary": "Error"},
+        "request_id": {"type": "string", "x-ms-summary": "Request id"}
+      }
+    }
+  }
+}

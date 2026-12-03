@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest>=8
+# Offline validators for the SAM template and the Power Platform Swagger 2.0 file
+cfn-lint>=1.0
+openapi-spec-validator>=0.7

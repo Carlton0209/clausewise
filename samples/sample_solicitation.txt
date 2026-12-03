@@ -1,0 +1,33 @@
+SAMPLE DOCUMENT - FICTIONAL - NOT AN ACTUAL SOLICITATION
+Written for testing the Clausewise clause-date checker.
+
+COMBINED SYNOPSIS/SOLICITATION NO. EXAMPLE-26-Q-0042
+Issuing office: Example Contracting Office (fictional)
+Requirement: Help-desk and network support services, base year plus four option years
+NAICS 541513, small business set-aside (FAR 19.502-2). Offerors must be registered in SAM
+in accordance with FAR 4.1102 at the time an offer is submitted.
+
+This is a combined synopsis/solicitation for commercial services prepared in accordance with
+the format in FAR subpart 12.6. Evaluation will use the lowest price technically acceptable
+process described at FAR 15.101-2; price reasonableness will be determined using the
+techniques at FAR 15.404-1.
+
+SECTION K/L - SOLICITATION PROVISIONS INCORPORATED BY REFERENCE
+52.204-7   System for Award Management (OCT 2018)
+52.212-1   Instructions to Offerors—Commercial Products and Commercial Services (SEP 2023)
+
+SECTION I - CONTRACT CLAUSES
+The following clauses are incorporated by reference with the same force and effect as if
+given in full text (FAR 52.252-2, Clauses Incorporated by Reference (FEB 1998)):
+
+52.204-21  Basic Safeguarding of Covered Contractor Information Systems (JUN 2016)
+52.212-4   Contract Terms and Conditions—Commercial Products and Commercial Services (NOV 2023)
+52.219-14  Limitations on Subcontracting (OCT 2022)
+52.222-50  Combating Trafficking in Persons
+52.232-33  Payment by Electronic Funds Transfer—System for Award Management (JUL 2013)
+52.233-1   Disputes (MAY 2014)
+52.204-99  Enhanced Supplier Cyber Incident Reporting (DEC 2025)
+
+Full text of FAR clauses and provisions is available at https://www.acquisition.gov/.
+Questions are due 10 days before the closing date. Quotes are due by the date stated in the
+cover letter.
